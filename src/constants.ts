@@ -4,12 +4,19 @@ export const LOCALE_NE = 'ne'
 export const UTC_OFFSET_IN_MS = 20700000 // 5 hours 45 minutes in ms
 
 // timezone reference for +5:30
-export const OLD_UTC_OFFSET_IN_MS = 19800000 // 5 hours 40 minutes in ms
+export const OLD_UTC_OFFSET_IN_MS = 19800000 // 5 hours 30 minutes in ms
+
+// Asia/Kathmandu observed local mean time before 1920.
+// https://github.com/eggert/tz/blob/2026b/asia (Asia/Kathmandu)
+export const LOCAL_MEAN_TIME_OFFSET_IN_MS = 20476000 // 5:41:16
+export const STANDARD_TIME_LOCAL_START = Date.UTC(1920, 0, 1)
+export const STANDARD_TIME_TIMESTAMP =
+    STANDARD_TIME_LOCAL_START - LOCAL_MEAN_TIME_OFFSET_IN_MS
 
 // 504901800000: Wed Jan 01 1986 00:15:00 GMT+0545 (Nepal Time)
 // is the timezone transition date on JavaScript
 export const TIMEZONE_TRANSITION_TIMESTAMP = 504901800000
-export const TIMEZONE_TRANSITION_DATE_REFERENCE = new Date(1986, 0, 1, 0, 15)
+export const TIMEZONE_TRANSITION_DATE_REFERENCE = Date.UTC(1986, 0, 1, 0, 15)
 
 export const NEPALI_MONTHS_EN: readonly string[] = [
     'Baisakh',

@@ -113,6 +113,20 @@ describe('NepalTimezoneDate', () => {
         expect(typeof npTz.getTime()).toBe('number')
     })
 
+    it('handles the transition from Kathmandu local mean time to GMT+5:30', () => {
+        const before = new NepalTimezoneDate(new Date('1919-12-31T18:18:43.999Z'))
+        const after = new NepalTimezoneDate(new Date('1919-12-31T18:18:44.000Z'))
+        expect([before.getHours(), before.getMinutes(), before.getSeconds()]).toEqual([
+            23, 59, 59,
+        ])
+        expect([after.getHours(), after.getMinutes(), after.getSeconds()]).toEqual([
+            23, 48, 44,
+        ])
+        expect(new NepalTimezoneDate(1920, 0, 1).toDate().toISOString()).toBe(
+            '1919-12-31T18:30:00.000Z'
+        )
+    })
+
     it('should handle edge of GMT+5:45 transition', () => {
         // 504901800000 = 1986-01-01T00:15:00+05:45 (Gregorian calendar)
         const npTz = new NepalTimezoneDate(1986, 0, 1, 0, 15)

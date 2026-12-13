@@ -313,6 +313,25 @@ const [npYear, npMonth, npDay] = dateConverter.englishToNepali(2023, 5, 27)
 const [enYear, enMonth, enDay] = dateConverter.nepaliToEnglish(2080, 2, 15)
 ```
 
+#### Historical date coverage
+
+The first supported date is **1975-01-01 BS = 1918-04-13 AD**.
+
+```javascript
+dateConverter.englishToNepali(1918, 3, 13) // [1975, 0, 1]
+dateConverter.nepaliToEnglish(1999, 11, 31) // [1943, 3, 13]
+```
+
+The 1975–1999 BS rows use the [sambat calendar table](https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/calendar.csv) ([license](licenses/sambat/LICENSE), [notice](licenses/sambat/NOTICE)). They are based on comparisons of existing tables and have not been verified month by month against original calendars. The converter uses the values chosen by sambat. Its [evidence notes](https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/README.md#disputed-rows) show alternative month lengths that change conversions over these spans:
+
+| BS year | Affected Gregorian dates (inclusive) |
+| ------- | ------------------------------------ |
+| 1989    | 15 November–14 December 1932         |
+| 1991    | 15 December 1934–13 January 1935     |
+| 1993    | 15 July–15 August 1936               |
+
+Other historical discrepancies may exist. Check an original calendar or source record when an exact historical date is required.
+
 #### Quick Date conversion using NepaliDate
 
 The `NepaliDate` class can also be used for direct string-to-string date conversions, eliminating the need for custom parsing or formatting logic.

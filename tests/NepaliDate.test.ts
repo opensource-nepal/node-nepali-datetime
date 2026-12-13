@@ -752,6 +752,10 @@ describe('NepaliDate.getDaysOfMonth', () => {
         expect(days).toBe(30)
     })
 
+    it('returns the first historical month length', () => {
+        expect(NepaliDate.getDaysOfMonth(1975, 0)).toBe(31)
+    })
+
     it('should return the correct number of days for a year 2099 and month 11', () => {
         const days = NepaliDate.getDaysOfMonth(2099, 11)
         expect(days).toBe(30)
@@ -787,11 +791,21 @@ describe('NepaliDate.getDaysOfMonth', () => {
 })
 
 describe('NepaliDate min max supported dates', () => {
-    it('minSupportedDate should return the minimum English Date converted to Nepali Date', () => {
+    it('minSupportedDate starts at midnight in Kathmandu on 13 April 1918', () => {
         const result = NepaliDate.minSupportedDate()
 
         expect(result).toBeInstanceOf(Date)
-        expect(result.toISOString()).toEqual('1943-12-31T18:30:00.000Z') // comparing UTC time
+        expect(result.toISOString()).toEqual('1918-04-12T18:18:44.000Z')
+        expect(new NepaliDate(result).toString()).toBe('1975-01-01 00:00:00')
+        expect(() => new NepaliDate(result.getTime() - 1)).toThrow('Date out of range')
+    })
+
+    it('preserves Kathmandu wall-clock seconds when editing a pre-1920 date', () => {
+        const date = new NepaliDate('1975-01-02 01:02:03.456')
+        expect(date.getDateObject().toISOString()).toBe('1918-04-13T19:20:47.456Z')
+        date.setMinutes(4)
+        expect(date.toString()).toBe('1975-01-02 01:04:03.456')
+        expect(date.getDateObject().toISOString()).toBe('1918-04-13T19:22:47.456Z')
     })
 
     it('maxSupportedDate should return the maximum English Date converted to Nepali Date', () => {
@@ -824,7 +838,7 @@ describe('NepaliDate min max supported dates', () => {
         expect(result.getDate()).toBe(expectedDays)
     })
 
-    it("should return minimum date 1944 of Nepal's time", () => {
+    it('the deprecated minimum method returns the same earliest instant', () => {
         const originalWarn = console.warn
         console.warn = () => {} // hide deprecation warning
         expect(NepaliDate.minimum().toISOString()).toEqual(
