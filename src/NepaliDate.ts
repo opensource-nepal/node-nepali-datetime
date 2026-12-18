@@ -30,6 +30,7 @@ class NepaliDate {
     private dayEn: number
     private hour: number
     private minute: number
+    private second: number
     private weekDay: number
 
     /**
@@ -243,12 +244,12 @@ class NepaliDate {
         const npTzDate = new NepalTimezoneDate(date)
         this.timestamp = date
 
-        // getting Nepal's hour, minute, and weekDay
         this.yearEn = npTzDate.getYear()
         this.monthEn = npTzDate.getMonth()
         this.dayEn = npTzDate.getDate()
         this.hour = npTzDate.getHours()
         this.minute = npTzDate.getMinutes()
+        this.second = npTzDate.getSeconds()
         this.weekDay = npTzDate.getDay()
 
         if (computeNepaliDate) {
@@ -366,7 +367,7 @@ class NepaliDate {
      * @returns {number} The numeric value representing the second.
      */
     getSeconds(): number {
-        return this.timestamp.getSeconds()
+        return this.second
     }
 
     /**
@@ -400,7 +401,7 @@ class NepaliDate {
             this.day,
             this.hour,
             this.minute,
-            this.timestamp.getSeconds(),
+            this.second,
             this.timestamp.getMilliseconds()
         )
     }
@@ -418,7 +419,7 @@ class NepaliDate {
             this.day,
             this.hour,
             this.minute,
-            this.timestamp.getSeconds(),
+            this.second,
             this.timestamp.getMilliseconds()
         )
     }
@@ -436,7 +437,7 @@ class NepaliDate {
             day,
             this.hour,
             this.minute,
-            this.timestamp.getSeconds(),
+            this.second,
             this.timestamp.getMilliseconds()
         )
     }
@@ -454,7 +455,7 @@ class NepaliDate {
             this.day,
             hour,
             this.minute,
-            this.timestamp.getSeconds(),
+            this.second,
             this.timestamp.getMilliseconds()
         )
     }
@@ -472,7 +473,7 @@ class NepaliDate {
             this.day,
             this.hour,
             minute,
-            this.timestamp.getSeconds(),
+            this.second,
             this.timestamp.getMilliseconds()
         )
     }
@@ -508,7 +509,7 @@ class NepaliDate {
             this.day,
             this.hour,
             this.minute,
-            this.timestamp.getSeconds(),
+            this.second,
             ms
         )
     }
@@ -721,11 +722,7 @@ class NepaliDate {
      * @returns {Date} The minimum supported JS Date object.
      */
     static minSupportedDate(): Date {
-        return NepaliDate.fromEnglishDate(
-            dateConverter.enMinYear(),
-            0,
-            1
-        ).getDateObject()
+        return NepaliDate.minSupportedNepaliDate().getDateObject()
     }
 
     /**

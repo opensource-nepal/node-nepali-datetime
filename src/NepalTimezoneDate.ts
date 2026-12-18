@@ -1,5 +1,8 @@
 import {
+    LOCAL_MEAN_TIME_OFFSET_IN_MS,
     OLD_UTC_OFFSET_IN_MS,
+    STANDARD_TIME_LOCAL_START,
+    STANDARD_TIME_TIMESTAMP,
     TIMEZONE_TRANSITION_DATE_REFERENCE,
     TIMEZONE_TRANSITION_TIMESTAMP,
     UTC_OFFSET_IN_MS,
@@ -45,13 +48,12 @@ class NepalTimezoneDate {
     private static getNepalDateAndTime(date: Date) {
         const time = date.getTime()
 
-        // Handling the timezone switch froqm GMT+5:30 to GMT+5:45
-        // In javascript the switched time is
-        // 504901800000: Wed Jan 01 1986 00:15:00 GMT+0545 (Nepal Time) : Adjusted time
-        const utcOffsetInMs =
-            time < TIMEZONE_TRANSITION_TIMESTAMP
-                ? OLD_UTC_OFFSET_IN_MS
-                : UTC_OFFSET_IN_MS
+        let utcOffsetInMs = UTC_OFFSET_IN_MS
+        if (time < STANDARD_TIME_TIMESTAMP) {
+            utcOffsetInMs = LOCAL_MEAN_TIME_OFFSET_IN_MS
+        } else if (time < TIMEZONE_TRANSITION_TIMESTAMP) {
+            utcOffsetInMs = OLD_UTC_OFFSET_IN_MS
+        }
 
         // Calculate the Nepali reference date by adding the offset to the input date's unix timestamp
         const nepaliRefDate = new Date(time + utcOffsetInMs)
@@ -100,24 +102,17 @@ class NepalTimezoneDate {
         second: number,
         ms: number
     ): Date {
-        // Create a new Date object using the given Nepali date and time parameters
-        const nepaliRefDate = new Date(year, month, day, hour, minute, second, ms)
+        // Treat the wall-clock components as UTC for arithmetic, regardless of the host timezone.
+        const localTime = Date.UTC(year, month, day, hour, minute, second, ms)
+        let utcOffsetInMs = UTC_OFFSET_IN_MS
+        if (localTime < STANDARD_TIME_LOCAL_START) {
+            // The clock moved back at this transition. Use the earlier occurrence for repeated times.
+            utcOffsetInMs = LOCAL_MEAN_TIME_OFFSET_IN_MS
+        } else if (localTime < TIMEZONE_TRANSITION_DATE_REFERENCE) {
+            utcOffsetInMs = OLD_UTC_OFFSET_IN_MS
+        }
 
-        let utcOffsetInMs =
-            nepaliRefDate < TIMEZONE_TRANSITION_DATE_REFERENCE
-                ? OLD_UTC_OFFSET_IN_MS
-                : UTC_OFFSET_IN_MS
-
-        // Getting current timezone offset (in milliseconds)
-        const currentOffsetInMS = -1 * nepaliRefDate.getTimezoneOffset() * 60 * 1000
-
-        // Subtracting Nepali ref date by Nepali timezone offset and current timezone Offset
-        const date = new Date(
-            nepaliRefDate.getTime() - utcOffsetInMs + currentOffsetInMS
-        )
-
-        // Return the date object
-        return date
+        return new Date(localTime - utcOffsetInMs)
     }
 
     /**

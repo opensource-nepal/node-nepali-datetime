@@ -313,6 +313,32 @@ const [npYear, npMonth, npDay] = dateConverter.englishToNepali(2023, 5, 27)
 const [enYear, enMonth, enDay] = dateConverter.nepaliToEnglish(2080, 2, 15)
 ```
 
+#### Historical date coverage
+
+The first supported date is **1975-01-01 BS = 1918-04-13 AD**.
+
+```javascript
+dateConverter.englishToNepali(1918, 3, 13) // [1975, 0, 1]
+dateConverter.nepaliToEnglish(1999, 11, 31) // [1943, 3, 13]
+```
+
+The month lengths for 1975–1999 BS match [nepcal](https://github.com/srishanbhattarai/nepcal/blob/c8e1dbc9e3d2f32610379bf3f668eb65f0c3d308/nepcal/constants.go#L29-L54), [AskBuddie](https://github.com/askbuddie/bikram-sambat/blob/d3475606084141352d3bf4472c80f9051968551a/src/data/days-in-month-mapping.ts#L5-L29) and [sambat](https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/calendar.csv). These tables may share sources. We have not verified each month against an original calendar.
+
+Using the month lengths reported by [Medic](https://github.com/medic/bikram-sambat/blob/aeaa7b88332384bddeea98c2445308d437966641/test-data/daysInMonth.json) or [remotemerge](https://github.com/remotemerge/nepali-date-converter/blob/42bfebdb75e78a9a5117ef61a0306efaac6368d1/html/src/years.ts) changes the BS date for these Gregorian dates:
+
+| BS year | Affected Gregorian dates (inclusive) |
+| ------- | ------------------------------------ |
+| 1975    | 16 September–16 October 1918         |
+| 1977    | 16 October–14 November 1920          |
+| 1977    | 13 January–11 February 1921          |
+| 1981    | 13 March–12 April 1925               |
+| 1989    | 15 November–14 December 1932         |
+| 1991    | 15 December 1934–13 January 1935     |
+| 1993    | 15 July–15 August 1936               |
+| 1998    | 16 September–16 October 1941         |
+
+Other historical discrepancies may exist. Check an original calendar or source record when an exact historical date is required.
+
 #### Quick Date conversion using NepaliDate
 
 The `NepaliDate` class can also be used for direct string-to-string date conversions, eliminating the need for custom parsing or formatting logic.
