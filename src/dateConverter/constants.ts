@@ -12,9 +12,7 @@ export const EN_LEAP_YEAR_MONTHS: readonly number[] = [
 
 // Nepali months data
 export const NP_MONTHS_DATA: ReadonlyArray<readonly [readonly number[], number]> = [
-    // 1975–1999 BS transcribed from sambat's CSV into month lengths and year totals (Apache-2.0).
-    // https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/calendar.csv
-    // See licenses/sambat and the historical coverage notes in README.md.
+    // 1975–1999 BS: see "Historical date coverage" in README.md for sources.
     [[31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30], 365], // 1975 BS
     [[31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31], 366], // 1976 BS
     [[30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31], 365], // 1977 BS

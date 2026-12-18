@@ -18,8 +18,7 @@
     "module": "./dist/index.mjs",
     "types": "./dist/index.d.ts",
     "files": [
-        "dist",
-        "licenses"
+        "dist"
     ],
     "keywords": [
         "javascript",
