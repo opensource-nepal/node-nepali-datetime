@@ -301,7 +301,7 @@ The `dateConverter` module provides core functions for converting dates between 
 - `englishToNepali(year, month, day)`: Converts an English calendar date to a Nepali calendar date. Returns an array `[npYear, npMonth, npDay]` representing the Nepali date.
 - `nepaliToEnglish(year, month, day)`: Converts a Nepali calendar date to an English calendar date. Returns an array `[enYear, enYear, enDay]` representing the English date.
 
-> Note: Use 0 as the value for the months Baisakh and January (Javascript Logic 🤷).
+Both functions require integer arguments. Months start at `0` (Baisakh or January) and days start at `1`. Invalid dates, including fractional values, throw a `DateOutOfRangeError`.
 
 ```javascript
 import dateConverter from 'nepali-datetime/dateConverter'
