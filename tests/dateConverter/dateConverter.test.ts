@@ -12,6 +12,47 @@ describe('dateConverter date range', () => {
     })
 })
 
+describe('dateConverter year boundaries', () => {
+    it.each([
+        [1999, 11, 31, 2056, 8, 16],
+        [2000, 0, 1, 2056, 8, 17],
+        [2000, 1, 29, 2056, 10, 17],
+        [2023, 3, 13, 2079, 11, 30],
+        [2023, 3, 14, 2080, 0, 1],
+        [2024, 3, 12, 2080, 11, 30],
+        [2024, 3, 13, 2081, 0, 1],
+    ])(
+        'converts AD (%i, %i, %i) in both directions',
+        (year, month, day, npYear, npMonth, npDay) => {
+            const ad = [year, month, day] as const
+            const bs = [npYear, npMonth, npDay] as const
+            expect(dateConverter.englishToNepali(...ad)).toEqual(bs)
+            expect(dateConverter.nepaliToEnglish(...bs)).toEqual(ad)
+        }
+    )
+
+    it('converts the last BS year into the next Gregorian year', () => {
+        expect(dateConverter.nepaliToEnglish(2099, 8, 17)).toEqual([2043, 0, 1])
+        expect(() => dateConverter.englishToNepali(2043, 0, 1)).toThrow(
+            'Date out of range'
+        )
+    })
+
+    it.each([
+        [Number.NaN, 0, 1],
+        [2000.5, 0, 1],
+        [2000, 0.5, 1],
+        [2000, 0, 1.5],
+    ])('rejects non-integer components (%s, %s, %s)', (year, month, day) => {
+        expect(() => dateConverter.englishToNepali(year, month, day)).toThrow(
+            'Date out of range'
+        )
+        expect(() => dateConverter.nepaliToEnglish(year, month, day)).toThrow(
+            'Date out of range'
+        )
+    })
+})
+
 describe('dateConverter englishToNepali', () => {
     test('should throw error on max year range', () => {
         expect(() => {

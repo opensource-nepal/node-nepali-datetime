@@ -104,51 +104,55 @@ const _getEnMonths = (year: number): readonly number[] => {
     return _isLeapYear(year) ? EN_LEAP_YEAR_MONTHS : EN_MONTHS
 }
 
-/*
- * ENGLISH TO NEPALI DATE CONVERSION */
+const _daysInEnglishYear = (year: number) => (_isLeapYear(year) ? 366 : 365)
 
-/**
- * Checks if the provided English date is valid.
- * @param year - The year in English calendar.
- * @param month - The month in English calendar. Starting from 1, 1 for January.
- * @param day - The day in English calendar.
- * @returns True if the date is valid, false otherwise.
- */
-const _checkEnglishDate = (year: number, month: number, day: number): boolean => {
-    if (year < enMinYear() || year > enMaxYear()) return false
+// Convert a zero-based month and one-based day to days since the start of the year.
+function _dayIndex(months: readonly number[], month: number, day: number): number {
+    if (
+        !Number.isInteger(month) ||
+        month < 0 ||
+        month >= months.length ||
+        !Number.isInteger(day) ||
+        day < 1 ||
+        day > months[month]
+    ) {
+        throw new DateOutOfRangeError('Date out of range')
+    }
 
-    if (month < 1 || month > 12) return false
-
-    if (day < 1 || day > _getEnMonths(year)[month - 1]) return false
-
-    return true
+    let index = day - 1
+    for (let i = 0; i < month; i++) {
+        index += months[i]
+    }
+    return index
 }
 
-/**
- * Calculates the total number of days from the given English date.
- * @param year - The year in English calendar.
- * @param month - The month in English calendar.  Starting from 1, 1 for January.
- * @param day - The day in English calendar.
- * @returns The total number of days.
- */
-const _getTotalDaysFromEnglishDate = (
+function _dateFromDayIndex(
     year: number,
-    month: number,
-    day: number
-): number => {
-    let total_days = year * 365 + day
-    for (let i = 0; i < month - 1; i++) {
-        total_days += EN_MONTHS[i]
+    months: readonly number[],
+    index: number
+): [number, number, number] {
+    let month = 0
+    while (index >= months[month]) {
+        index -= months[month]
+        month++
     }
-
-    // adding leap days (ie. leap year count)
-    if (month <= 2) {
-        year -= 1
-    }
-    total_days += Math.floor(year / 4) - Math.floor(year / 100) + Math.floor(year / 400)
-
-    return total_days
+    return [year, month, index + 1]
 }
+
+// Each BS year starts in April and overlaps two Gregorian years. Its start
+// moves by the difference between the preceding BS and Gregorian year lengths.
+function _getBaisakhOffsets(): readonly number[] {
+    const [year, month, day] = REFERENCE_EN_DATE
+    let offset = _dayIndex(_getEnMonths(year), month - 1, day)
+    return NP_MONTHS_DATA.map(([, days], i) => {
+        const start = offset
+        offset += days - _daysInEnglishYear(year + i)
+        return start
+    })
+}
+
+// Days from January 1 to Baisakh 1, indexed like NP_MONTHS_DATA.
+const BAISAKH_OFFSETS = _getBaisakhOffsets()
 
 /**
  * Converts an English date to Nepali date.
@@ -163,96 +167,22 @@ function englishToNepali(
     month: number,
     day: number
 ): [number, number, number] {
-    const month1Indexed = month + 1
-
-    // VALIDATION
-    // checking if date is in range
-    if (!_checkEnglishDate(year, month1Indexed, day)) {
+    if (!Number.isInteger(year) || year < enMinYear() || year > enMaxYear()) {
         throw new DateOutOfRangeError('Date out of range')
     }
 
-    // REFERENCE
-    let np_year: number = NP_INITIAL_YEAR
-    let np_month: number = 1
-    let np_day: number = 1
-
-    // DIFFERENCE
-    // calculating days count from the reference date
-    let difference: number = Math.abs(
-        _getTotalDaysFromEnglishDate(year, month1Indexed, day) -
-            _getTotalDaysFromEnglishDate(...REFERENCE_EN_DATE)
+    let yearIndex = year - REFERENCE_EN_DATE[0]
+    let index = _dayIndex(_getEnMonths(year), month, day) - BAISAKH_OFFSETS[yearIndex]
+    if (index < 0) {
+        // Before Baisakh 1 the date belongs to the preceding BS year.
+        yearIndex--
+        index += NP_MONTHS_DATA[yearIndex][1]
+    }
+    return _dateFromDayIndex(
+        NP_INITIAL_YEAR + yearIndex,
+        NP_MONTHS_DATA[yearIndex][0],
+        index
     )
-
-    // YEAR
-    // Incrementing year until the difference remains less than 365
-    let year_data_index: number = 0
-    while (difference >= NP_MONTHS_DATA[year_data_index][1]) {
-        difference -= NP_MONTHS_DATA[year_data_index][1]
-        np_year += 1
-        year_data_index += 1
-    }
-
-    // MONTH
-    // Incrementing month until the difference remains less than next nepali month days (mostly 31)
-    let i: number = 0
-    while (difference >= NP_MONTHS_DATA[year_data_index][0][i]) {
-        difference -= NP_MONTHS_DATA[year_data_index][0][i]
-        np_month += 1
-        i += 1
-    }
-
-    // DAY
-    // Remaining difference is the day
-    np_day += difference
-
-    return [np_year, np_month - 1, np_day]
-}
-
-/*
- * NEPALI TO ENGLISH DATE CONVERSION */
-
-/**
- * Checks if the provided Nepali date is valid and within the range.
- * @param year - The year in Nepali calendar.
- * @param month - The month in Nepali calendar. Starting from 1, 1 for Baishakh.
- * @param day - The day in Nepali calendar.
- * @returns True if the date is valid and within the range, false otherwise.
- */
-const _checkNepaliDate = (year: number, month: number, day: number): boolean => {
-    if (year < npMinYear() || year > npMaxYear()) return false
-
-    if (month < 1 || month > 12) return false
-
-    if (day < 1 || day > NP_MONTHS_DATA[year - NP_INITIAL_YEAR][0][month - 1])
-        return false
-
-    return true
-}
-
-/**
- * Calculates the total number of days from the Nepali reference date to the provided Nepali date.
- * @param year - The year in Nepali calendar.
- * @param month - The month in Nepali calendar. Starting from 1, 1 for Baishakh.
- * @param day - The day in Nepali calendar.
- * @returns The total number of days from the reference date to the provided Nepali date.
- */
-const _getTotalDaysFromNepaliDate = (
-    year: number,
-    month: number,
-    day: number
-): number => {
-    let total_days = day - 1
-
-    const year_index = year - NP_INITIAL_YEAR
-    for (let i = 0; i < month - 1; i++) {
-        total_days += NP_MONTHS_DATA[year_index][0][i]
-    }
-
-    for (let i = 0; i < year_index; i++) {
-        total_days += NP_MONTHS_DATA[i][1]
-    }
-
-    return total_days
 }
 
 /**
@@ -268,57 +198,20 @@ const nepaliToEnglish = (
     month: number,
     day: number
 ): [number, number, number] => {
-    const month1Indexed = month + 1
-
-    // VALIDATION
-    if (!_checkNepaliDate(year, month1Indexed, day)) {
+    if (!Number.isInteger(year) || year < npMinYear() || year > npMaxYear()) {
         throw new DateOutOfRangeError('Date out of range')
     }
 
-    // REFERENCE
-    // For absolute reference, moving date to Jan 1
-    // Eg. ref: 1943/4/14 => 1943/01/01
-    let [en_year, en_month, en_day] = [REFERENCE_EN_DATE[0], 1, 1]
-    // calculating difference from the adjusted reference (eg. 1943/4/14 - 1943/01/01)
-    const ref_year_months = _getEnMonths(en_year)
-    const reference_diff: number =
-        ref_year_months
-            .slice(0, REFERENCE_EN_DATE[1] - 1)
-            .reduce((acc, curr) => acc + curr, 0) +
-        REFERENCE_EN_DATE[2] -
-        1 // day - 1
-
-    // DIFFERENCE
-    // calculating days count from the reference date
-    let difference: number = Math.abs(
-        _getTotalDaysFromNepaliDate(year, month1Indexed, day) + reference_diff
-    )
-
-    // YEAR
-    // Incrementing year until the difference remains less than 365 (or 365)
-    while (
-        (difference >= 366 && _isLeapYear(en_year)) ||
-        (difference >= 365 && !_isLeapYear(en_year))
-    ) {
-        difference -= _isLeapYear(en_year) ? 366 : 365
-        en_year += 1
+    const yearIndex = year - NP_INITIAL_YEAR
+    let enYear = REFERENCE_EN_DATE[0] + yearIndex
+    const months = NP_MONTHS_DATA[yearIndex][0]
+    let index = BAISAKH_OFFSETS[yearIndex] + _dayIndex(months, month, day)
+    const days = _daysInEnglishYear(enYear)
+    if (index >= days) {
+        index -= days
+        enYear++
     }
-
-    // MONTH
-    // Incrementing month until the difference remains less than next english month (mostly 31)
-    const month_days: readonly number[] = _getEnMonths(en_year)
-    let i = 0
-    while (difference >= month_days[i]) {
-        difference -= month_days[i]
-        en_month += 1
-        i += 1
-    }
-
-    // DAY
-    // Remaining difference is the day
-    en_day += difference
-
-    return [en_year, en_month - 1, en_day]
+    return _dateFromDayIndex(enYear, _getEnMonths(enYear), index)
 }
 
 export default {
