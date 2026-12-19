@@ -130,7 +130,7 @@ class NepaliDate {
      *
      * @param {NepalTimezoneDate} date - The NepalTimezoneDate object.
      * @example
-     * const npTzDate = new NepalTimezoneDate('2024-12-28T15:00:35Z')
+     * const npTzDate = new NepalTimezoneDate(new Date('2024-12-28T15:00:35Z'))
      * const nepaliDate = new NepaliDate(npTzDate)
      */
     constructor(date: NepalTimezoneDate)

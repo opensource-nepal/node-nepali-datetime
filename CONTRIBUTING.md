@@ -8,7 +8,7 @@ Please take a moment to review the following guidelines before getting started.
 
 Before contributing, ensure that you have the following:
 
-- **Node.js v18 or higher** installed. Download it from the [official Node.js website](https://nodejs.org/)
+- **Node.js v22 or higher** installed. Download it from the [official Node.js website](https://nodejs.org/)
   or use `nvm` to manage multiple Node.js versions.
 - **npm** installed (comes with Node.js).
 
@@ -52,6 +52,31 @@ To set up the project on your local machine, follow these steps:
         ```
 
 5. **Start contributing** by making the necessary changes to the codebase.
+
+### Running with Bun (optional)
+
+After the npm setup above, you can also run the TypeScript example and tests directly with [Bun](https://bun.com/) 1.5:
+
+```bash
+bun example.ts
+bun test ./tests
+```
+
+Both runners use the same test files. CI runs Jest with `npm run coverage`.
+
+### Comparing date operations
+
+Build once so that each runtime imports the same package exports. Run these commands one at a time:
+
+```bash
+npm run build
+node benchmarks/dates.mjs
+bun benchmarks/dates.mjs
+```
+
+To try Bun 1.5's experimental ahead-of-time compiler, run `bun compile benchmarks/dates.mjs --outfile node_modules/.cache/dates` and then `./node_modules/.cache/dates`.
+
+The benchmark reports median nanoseconds per operation over nine samples after three warmups. Lower is better. Compare checksums between runs and record the runtime versions and timezone. Startup, compilation and input preparation are excluded.
 
 ## Code Style
 
