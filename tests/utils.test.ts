@@ -190,17 +190,16 @@ describe('seqToRE', () => {
         expect(res).toEqual(/(abcdef|abcde|abcd|abc)/)
     })
 
-    it('handles empty array', () => {
-        const emptyArray: Array<string> = []
-        let res = seqToRE(emptyArray)
+    it.each([
+        { name: 'an empty array', input: [] },
+        { name: 'one empty string', input: [''] },
+        { name: 'multiple empty strings', input: ['', ''] },
+    ])('returns an empty pattern for $name', ({ input }) => {
+        const pattern = seqToRE(input)
 
-        expect(res).toEqual(/(?:)/)
-    })
-
-    it('handles empty string in array', () => {
-        const arrayWithEmptyString = ['']
-        let res = seqToRE(arrayWithEmptyString)
-
-        expect(res).toEqual(/(?:)/)
+        expect(pattern).toBeInstanceOf(RegExp)
+        expect(pattern.source).toBe('(?:)')
+        expect(pattern.flags).toBe('')
+        expect(pattern.exec('Baisakh')?.[0]).toBe('')
     })
 })

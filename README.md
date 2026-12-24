@@ -6,7 +6,31 @@
 [![codecov](https://codecov.io/gh/opensource-nepal/node-nepali-datetime/branch/main/graph/badge.svg?token=KAKOA8A036)](https://codecov.io/gh/opensource-nepal/node-nepali-datetime)
 [![License](https://img.shields.io/npm/l/nepali-datetime?label=License)](https://github.com/opensource-nepal/node-nepali-datetime/blob/main/LICENSE)
 
-nepali-datetime is a Node.js package designed to provide native JavaScript-like features for Nepali dates. It includes the 'NepaliDate' class for Nepali date support and the 'dateConverter' module for date conversion.
+`nepali-datetime` provides a JavaScript `Date`-like API for Nepali dates and a `dateConverter` module for converting between the Nepali and Gregorian calendars.
+
+## Installation
+
+Choose one package manager:
+
+| Package manager | Install                       |
+| --------------- | ----------------------------- |
+| npm             | `npm install nepali-datetime` |
+| Yarn            | `yarn add nepali-datetime`    |
+| Bun             | `bun add nepali-datetime`     |
+
+Save this as `example.mjs` and run it with `node example.mjs` (Node.js 22+) or `bun example.mjs` (tested with Bun 1.5):
+
+```javascript
+import NepaliDate from 'nepali-datetime'
+import dateConverter from 'nepali-datetime/dateConverter'
+
+const date = new NepaliDate('2080-01-01')
+console.log(date.formatEnglishDate('YYYY-MM-DD')) // 2023-04-14
+console.log(date.formatNepali('YYYY-MM-DD')) // २०८०-०१-०१
+
+// Like JavaScript Date, dateConverter uses zero-based months.
+console.log(dateConverter.englishToNepali(2023, 3, 14)) // [2080, 0, 1]
+```
 
 ## Examples
 
@@ -34,20 +58,6 @@ console.log(formattedDate) // 2080-03-23
 // Create a NepaliDate object from an English date string
 const date3 = NepaliDate.parseEnglishDate('2023-07-08', 'YYYY-MM-DD')
 console.log(date3.toString()) // 2080-03-23 00:00:00
-```
-
-## Installation
-
-To install nepali-datetime, you can use npm or yarn:
-
-```shell
-npm install nepali-datetime
-```
-
-or
-
-```shell
-yarn add nepali-datetime
 ```
 
 ## Usage
@@ -247,8 +257,8 @@ import { NepalTimezoneDate } from 'nepali-datetime'
 // Current date/time in Nepal timezone
 const nowNepal = new NepalTimezoneDate()
 
-// From a UTC date string
-const dateNepal = new NepalTimezoneDate('2024-12-28T15:00:35Z')
+// From a Unix timestamp in milliseconds
+const dateNepal = new NepalTimezoneDate(Date.parse('2024-12-28T15:00:35Z'))
 
 // From a JS Date object
 const jsDate = new Date('2024-12-28T15:00:35Z')
@@ -275,16 +285,16 @@ npTzDate.toDate() // JS Date object in UTC
 You can convert a `NepalTimezoneDate` object (Gregorian date in Nepal timezone) to a `NepaliDate` object:
 
 ```javascript
-const npTzDate = new NepalTimezoneDate('2024-12-28T15:00:35Z')
+const npTzDate = new NepalTimezoneDate(new Date('2024-12-28T15:00:35Z'))
 const nepaliDate = new NepaliDate(npTzDate)
-console.log(nepaliDate.toString()) // e.g. 2081-09-12 20:45:35
+console.log(nepaliDate.toString()) // 2081-09-13 20:45:35
 ```
 
 #### Comparing with JS Date
 
 ```javascript
 const systemDate = new Date('2024-12-28T15:00:35Z')
-const nepalDate = new NepalTimezoneDate('2024-12-28T15:00:35Z')
+const nepalDate = new NepalTimezoneDate(systemDate)
 
 // System Date (depends on your computer's timezone)
 console.log(systemDate.getHours()) // e.g. 10 (US), 16 (EU), 20 (Nepal)
@@ -299,7 +309,7 @@ console.log(nepalDate.toString()) // "2024-12-28 20:45:35 GMT+0545"
 The `dateConverter` module provides core functions for converting dates between the Nepali and English calendars.
 
 - `englishToNepali(year, month, day)`: Converts an English calendar date to a Nepali calendar date. Returns an array `[npYear, npMonth, npDay]` representing the Nepali date.
-- `nepaliToEnglish(year, month, day)`: Converts a Nepali calendar date to an English calendar date. Returns an array `[enYear, enYear, enDay]` representing the English date.
+- `nepaliToEnglish(year, month, day)`: Converts a Nepali calendar date to an English calendar date. Returns an array `[enYear, enMonth, enDay]` representing the English date.
 
 > Note: Use 0 as the value for the months Baisakh and January (Javascript Logic 🤷).
 
