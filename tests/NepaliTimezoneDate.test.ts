@@ -113,6 +113,12 @@ describe('NepalTimezoneDate', () => {
         expect(typeof npTz.getTime()).toBe('number')
     })
 
+    it('keeps Kathmandu time across a daylight saving gap on the host', () => {
+        // 02:30 was skipped in America/Los_Angeles on this date.
+        const date = new NepalTimezoneDate(2024, 2, 10, 2, 30)
+        expect(date.toDate().toISOString()).toBe('2024-03-09T20:45:00.000Z')
+    })
+
     it('handles the transition from Kathmandu local mean time to GMT+5:30', () => {
         const before = new NepalTimezoneDate(new Date('1919-12-31T18:18:43.999Z'))
         const after = new NepalTimezoneDate(new Date('1919-12-31T18:18:44.000Z'))
