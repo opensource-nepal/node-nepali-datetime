@@ -3,7 +3,7 @@ import dateConverter from '../../src/dateConverter'
 describe('dateConverter date range', () => {
     it('test for dateConverter english date range', () => {
         expect(dateConverter.enMinYear()).toBe(1918)
-        expect(dateConverter.enMaxYear()).toBe(2042)
+        expect(dateConverter.enMaxYear()).toBe(2043)
     })
 
     it('test for dateConverter Nepali date range', () => {
@@ -92,11 +92,15 @@ describe('dateConverter englishToNepali', () => {
         expect(dateConverter.nepaliToEnglish(1976, 10, 18)).toEqual([1920, 1, 29])
     })
 
-    test('should return valid Nepali date for max edge date', () => {
-        const [y, m, d] = dateConverter.englishToNepali(2042, 11, 31)
-        expect(y).toBe(2099)
-        expect(m).toBe(8)
-        expect(d).toBe(16)
+    test('converts through the last day of 2099 BS', () => {
+        expect(dateConverter.englishToNepali(2042, 11, 31)).toEqual([2099, 8, 16])
+        expect(dateConverter.englishToNepali(2043, 3, 13)).toEqual([2099, 11, 30])
+    })
+
+    test('rejects dates after the last day in the table', () => {
+        expect(() => dateConverter.englishToNepali(2043, 3, 14)).toThrow(
+            'Date out of range'
+        )
     })
 })
 

@@ -315,7 +315,7 @@ const [enYear, enMonth, enDay] = dateConverter.nepaliToEnglish(2080, 2, 15)
 
 #### Historical date coverage
 
-The first supported date is **1975-01-01 BS = 1918-04-13 AD**.
+The table covers **1975-01-01 through 2099-12-30 BS** (**1918-04-13 through 2043-04-13 AD**), inclusive. Both Gregorian boundary years are partial.
 
 ```javascript
 dateConverter.englishToNepali(1918, 3, 13) // [1975, 0, 1]

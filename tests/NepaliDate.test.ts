@@ -812,7 +812,8 @@ describe('NepaliDate min max supported dates', () => {
         const result = NepaliDate.maxSupportedDate()
 
         expect(result).toBeInstanceOf(Date)
-        expect(result.toISOString()).toEqual('2042-12-30T18:15:00.000Z') // comparing UTC time
+        expect(result.toISOString()).toEqual('2043-04-12T18:15:00.000Z')
+        expect(new NepaliDate(result).toString()).toBe('2099-12-30 00:00:00')
     })
 
     it('minSupportedNepaliDate should return the minimum NepaliDate object', () => {
@@ -847,7 +848,7 @@ describe('NepaliDate min max supported dates', () => {
         console.warn = originalWarn
     })
 
-    it("should return maximum date 2042 Dec last of Nepal's time", () => {
+    it('the deprecated maximum method returns the same final date', () => {
         const originalWarn = console.warn
         console.warn = () => {} // hide deprecation warning
         expect(NepaliDate.maximum().toISOString()).toEqual(

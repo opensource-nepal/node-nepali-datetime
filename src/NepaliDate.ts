@@ -731,11 +731,7 @@ class NepaliDate {
      * @returns {Date} The maximum supported JS Date object.
      */
     static maxSupportedDate(): Date {
-        return NepaliDate.fromEnglishDate(
-            dateConverter.enMaxYear(),
-            11,
-            31
-        ).getDateObject()
+        return NepaliDate.maxSupportedNepaliDate().getDateObject()
     }
 
     /**

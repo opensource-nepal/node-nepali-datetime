@@ -55,19 +55,17 @@ class DateOutOfRangeError extends Error {
  * utility methods */
 
 /**
- * Returns the minimum valid year for date conversion.
- * @returns The minimum valid year for date conversion.
+ * Returns the first Gregorian year, which is partial: coverage starts on April 13, 1918.
  */
-const enMinYear = (): number => {
+function enMinYear(): number {
     return REFERENCE_EN_DATE[0]
 }
 
 /**
- * Returns the maximum valid year for date conversion.
- * @returns The maximum valid year for date conversion.
+ * Returns the last Gregorian year, which is partial: coverage ends on April 13, 2043.
  */
-const enMaxYear = (): number => {
-    return REFERENCE_EN_DATE[0] + NP_MONTHS_DATA.length - 1
+function enMaxYear(): number {
+    return REFERENCE_EN_DATE[0] + NP_MONTHS_DATA.length
 }
 
 /**
@@ -106,6 +104,8 @@ const _getEnMonths = (year: number): readonly number[] => {
 
 /*
  * ENGLISH TO NEPALI DATE CONVERSION */
+
+const SUPPORTED_DAYS = NP_MONTHS_DATA.reduce((total, [, days]) => total + days, 0)
 
 /**
  * Checks if the provided English date is valid.
@@ -181,7 +181,7 @@ function englishToNepali(
     let difference =
         _getTotalDaysFromEnglishDate(year, month1Indexed, day) -
         _getTotalDaysFromEnglishDate(...REFERENCE_EN_DATE)
-    if (difference < 0) {
+    if (difference < 0 || difference >= SUPPORTED_DAYS) {
         throw new DateOutOfRangeError('Date out of range')
     }
 
