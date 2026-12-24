@@ -55,14 +55,14 @@ To set up the project on your local machine, follow these steps:
 
 ### Running with Bun (optional)
 
-After the npm setup above, you can also run the TypeScript example and tests directly with [Bun](https://bun.com/) 1.5:
+From a fresh checkout, [Bun](https://bun.com/) can run the TypeScript example and tests without installing dependencies:
 
 ```bash
 bun example.ts
 bun test ./tests
 ```
 
-Both runners use the same test files. CI runs Jest with `npm run coverage`.
+On each pull request, CI runs these commands with the latest stable Bun and runs the same tests with Jest on Node.js 22 and 24. Use the npm setup above for builds, lint and coverage.
 
 ### Comparing date operations
 
