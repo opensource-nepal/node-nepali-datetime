@@ -3,7 +3,7 @@
  *
  * This module provides functions for converting dates between the English (Gregorian) and Nepali calendars.
  * It includes functions for converting English to Nepali dates, Nepali to English dates, and validating date ranges.
- * The conversion is based on the official Nepali calendar data and reference date.
+ * The conversion uses a table of month lengths and a Gregorian reference date.
  *
  * Functions:
  *
@@ -55,19 +55,17 @@ class DateOutOfRangeError extends Error {
  * utility methods */
 
 /**
- * Returns the minimum valid year for date conversion.
- * @returns The minimum valid year for date conversion.
+ * Returns the first Gregorian year, which is partial: coverage starts on April 13, 1918.
  */
-const enMinYear = (): number => {
-    return REFERENCE_EN_DATE[0] + 1
+function enMinYear(): number {
+    return REFERENCE_EN_DATE[0]
 }
 
 /**
- * Returns the maximum valid year for date conversion.
- * @returns The maximum valid year for date conversion.
+ * Returns the last Gregorian year, which is partial: coverage ends on April 13, 2043.
  */
-const enMaxYear = (): number => {
-    return REFERENCE_EN_DATE[0] + NP_MONTHS_DATA.length - 1
+function enMaxYear(): number {
+    return REFERENCE_EN_DATE[0] + NP_MONTHS_DATA.length
 }
 
 /**
@@ -106,6 +104,8 @@ const _getEnMonths = (year: number): readonly number[] => {
 
 /*
  * ENGLISH TO NEPALI DATE CONVERSION */
+
+const SUPPORTED_DAYS = NP_MONTHS_DATA.reduce((total, [, days]) => total + days, 0)
 
 /**
  * Checks if the provided English date is valid.
@@ -178,10 +178,12 @@ function englishToNepali(
 
     // DIFFERENCE
     // calculating days count from the reference date
-    let difference: number = Math.abs(
+    let difference =
         _getTotalDaysFromEnglishDate(year, month1Indexed, day) -
-            _getTotalDaysFromEnglishDate(...REFERENCE_EN_DATE)
-    )
+        _getTotalDaysFromEnglishDate(...REFERENCE_EN_DATE)
+    if (difference < 0 || difference >= SUPPORTED_DAYS) {
+        throw new DateOutOfRangeError('Date out of range')
+    }
 
     // YEAR
     // Incrementing year until the difference remains less than 365
@@ -277,9 +279,8 @@ const nepaliToEnglish = (
 
     // REFERENCE
     // For absolute reference, moving date to Jan 1
-    // Eg. ref: 1943/4/14 => 1943/01/01
     let [en_year, en_month, en_day] = [REFERENCE_EN_DATE[0], 1, 1]
-    // calculating difference from the adjusted reference (eg. 1943/4/14 - 1943/01/01)
+    // Days between January 1 and the Gregorian reference date.
     const ref_year_months = _getEnMonths(en_year)
     const reference_diff: number =
         ref_year_months

@@ -1,5 +1,6 @@
 import dateConverter from '../src/dateConverter'
 import NepaliDate from '../src/NepaliDate'
+import NepalTimezoneDate from '../src/NepalTimezoneDate'
 import { ValidationError } from '../src/validators'
 
 describe('NepaliDate', () => {
@@ -47,6 +48,15 @@ describe('NepaliDate', () => {
         const n1 = new NepaliDate(2080, 2, 26, 21, 2, 23, 689)
         const n2 = new NepaliDate(n1)
         expect(n2.toString()).toBe('2080-03-26 21:02:23.689')
+    })
+
+    it('preserves the second occurrence of a repeated Kathmandu time when copied', () => {
+        // 23:50 occurred twice when Kathmandu moved from +05:41:16 to +05:30.
+        const instant = Date.parse('1919-12-31T18:20:00.123Z')
+        const original = new NepaliDate(new NepalTimezoneDate(instant))
+        const copy = new NepaliDate(original)
+        expect(copy.getTime()).toBe(instant)
+        expect(copy.getDateObject()).not.toBe(original.getDateObject())
     })
 
     /* date format parsing tests */
@@ -752,6 +762,10 @@ describe('NepaliDate.getDaysOfMonth', () => {
         expect(days).toBe(30)
     })
 
+    it('returns the first historical month length', () => {
+        expect(NepaliDate.getDaysOfMonth(1975, 0)).toBe(31)
+    })
+
     it('should return the correct number of days for a year 2099 and month 11', () => {
         const days = NepaliDate.getDaysOfMonth(2099, 11)
         expect(days).toBe(30)
@@ -787,18 +801,38 @@ describe('NepaliDate.getDaysOfMonth', () => {
 })
 
 describe('NepaliDate min max supported dates', () => {
-    it('minSupportedDate should return the minimum English Date converted to Nepali Date', () => {
+    it('minSupportedDate starts at midnight in Kathmandu on 13 April 1918', () => {
         const result = NepaliDate.minSupportedDate()
 
         expect(result).toBeInstanceOf(Date)
-        expect(result.toISOString()).toEqual('1943-12-31T18:30:00.000Z') // comparing UTC time
+        expect(result.toISOString()).toEqual('1918-04-12T18:18:44.000Z')
+        expect(new NepaliDate(result).toString()).toBe('1975-01-01 00:00:00')
+        expect(() => new NepaliDate(result.getTime() - 1)).toThrow('Date out of range')
     })
 
-    it('maxSupportedDate should return the maximum English Date converted to Nepali Date', () => {
+    it('preserves Kathmandu wall-clock seconds when editing a pre-1920 date', () => {
+        const date = new NepaliDate('1975-01-02 01:02:03.456')
+        expect(date.getDateObject().toISOString()).toBe('1918-04-13T19:20:47.456Z')
+        date.setMinutes(4)
+        expect(date.toString()).toBe('1975-01-02 01:04:03.456')
+        expect(date.getDateObject().toISOString()).toBe('1918-04-13T19:22:47.456Z')
+    })
+
+    it('maxSupportedDate starts at midnight in Kathmandu on 13 April 2043', () => {
         const result = NepaliDate.maxSupportedDate()
 
         expect(result).toBeInstanceOf(Date)
-        expect(result.toISOString()).toEqual('2042-12-30T18:15:00.000Z') // comparing UTC time
+        expect(result.toISOString()).toEqual('2043-04-12T18:15:00.000Z')
+        expect(new NepaliDate(result).toString()).toBe('2099-12-30 00:00:00')
+    })
+
+    it('keeps both calendars intact when an update is outside the table', () => {
+        const last = Date.parse('2043-04-13T18:14:59.999Z')
+        const date = new NepaliDate(last)
+        expect(() => date.setTime(last + 1)).toThrow('Date out of range')
+        expect(date.getTime()).toBe(last)
+        expect(date.formatEnglishDate('YYYY-MM-DD')).toBe('2043-04-13')
+        expect(date.toString()).toBe('2099-12-30 23:59:59.999')
     })
 
     it('minSupportedNepaliDate should return the minimum NepaliDate object', () => {
@@ -824,7 +858,7 @@ describe('NepaliDate min max supported dates', () => {
         expect(result.getDate()).toBe(expectedDays)
     })
 
-    it("should return minimum date 1944 of Nepal's time", () => {
+    it('the deprecated minimum method returns the same earliest instant', () => {
         const originalWarn = console.warn
         console.warn = () => {} // hide deprecation warning
         expect(NepaliDate.minimum().toISOString()).toEqual(
@@ -833,7 +867,7 @@ describe('NepaliDate min max supported dates', () => {
         console.warn = originalWarn
     })
 
-    it("should return maximum date 2042 Dec last of Nepal's time", () => {
+    it('the deprecated maximum method returns the same final date', () => {
         const originalWarn = console.warn
         console.warn = () => {} // hide deprecation warning
         expect(NepaliDate.maximum().toISOString()).toEqual(

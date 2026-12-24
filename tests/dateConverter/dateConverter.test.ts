@@ -2,12 +2,12 @@ import dateConverter from '../../src/dateConverter'
 
 describe('dateConverter date range', () => {
     it('test for dateConverter english date range', () => {
-        expect(dateConverter.enMinYear()).toBe(1944)
-        expect(dateConverter.enMaxYear()).toBe(2042)
+        expect(dateConverter.enMinYear()).toBe(1918)
+        expect(dateConverter.enMaxYear()).toBe(2043)
     })
 
-    it('test for dateConverter english date range', () => {
-        expect(dateConverter.npMinYear()).toBe(2000)
+    it('test for dateConverter Nepali date range', () => {
+        expect(dateConverter.npMinYear()).toBe(1975)
         expect(dateConverter.npMaxYear()).toBe(2099)
     })
 })
@@ -21,7 +21,7 @@ describe('dateConverter englishToNepali', () => {
 
     test('should throw error on min year range', () => {
         expect(() => {
-            dateConverter.englishToNepali(1920, 1, 4)
+            dateConverter.englishToNepali(1918, 3, 12)
         }).toThrow('Date out of range')
     })
 
@@ -78,17 +78,29 @@ describe('dateConverter englishToNepali', () => {
     })
 
     test('should return valid Nepali date for min edge date', () => {
-        const [y, m, d] = dateConverter.englishToNepali(1944, 0, 1)
-        expect(y).toBe(2000)
-        expect(m).toBe(8)
-        expect(d).toBe(17)
+        expect(dateConverter.englishToNepali(1918, 3, 13)).toEqual([1975, 0, 1])
     })
 
-    test('should return valid Nepali date for max edge date', () => {
-        const [y, m, d] = dateConverter.englishToNepali(2042, 11, 31)
-        expect(y).toBe(2099)
-        expect(m).toBe(8)
-        expect(d).toBe(16)
+    test('converts both sides of the 1999–2000 BS boundary', () => {
+        expect(dateConverter.englishToNepali(1943, 3, 13)).toEqual([1999, 11, 31])
+        expect(dateConverter.englishToNepali(1943, 3, 14)).toEqual([2000, 0, 1])
+        expect(dateConverter.englishToNepali(1944, 0, 1)).toEqual([2000, 8, 17])
+    })
+
+    test('converts a Gregorian leap day before 2000 BS in both directions', () => {
+        expect(dateConverter.englishToNepali(1920, 1, 29)).toEqual([1976, 10, 18])
+        expect(dateConverter.nepaliToEnglish(1976, 10, 18)).toEqual([1920, 1, 29])
+    })
+
+    test('converts through the last day of 2099 BS', () => {
+        expect(dateConverter.englishToNepali(2042, 11, 31)).toEqual([2099, 8, 16])
+        expect(dateConverter.englishToNepali(2043, 3, 13)).toEqual([2099, 11, 30])
+    })
+
+    test('rejects dates after the last day in the table', () => {
+        expect(() => dateConverter.englishToNepali(2043, 3, 14)).toThrow(
+            'Date out of range'
+        )
     })
 })
 
@@ -101,7 +113,7 @@ describe('dateConverter nepaliToEnglish', () => {
 
     it('should throw an error on min year range', () => {
         expect(() => {
-            dateConverter.nepaliToEnglish(1920, 1, 4)
+            dateConverter.nepaliToEnglish(1974, 11, 30)
         }).toThrow('Date out of range')
     })
 
@@ -165,10 +177,12 @@ describe('dateConverter nepaliToEnglish', () => {
     })
 
     it('should return valid English date for min edge date', () => {
-        const [y, m, d] = dateConverter.nepaliToEnglish(2000, 0, 1)
-        expect(y).toBe(1943)
-        expect(m).toBe(3)
-        expect(d).toBe(14)
+        expect(dateConverter.nepaliToEnglish(1975, 0, 1)).toEqual([1918, 3, 13])
+    })
+
+    it('converts the final day of 1999 BS and preserves the 2000 BS anchor', () => {
+        expect(dateConverter.nepaliToEnglish(1999, 11, 31)).toEqual([1943, 3, 13])
+        expect(dateConverter.nepaliToEnglish(2000, 0, 1)).toEqual([1943, 3, 14])
     })
 
     it('should return valid English date for max edge date', () => {
